@@ -1,0 +1,31 @@
+#!/usr/bin/env node
+"use strict";
+// Stand-in for the AWS CLI. Answers from a scenario file and logs every call.
+// It opens no network connection and reads nothing under ~/.aws.
+const fs = require("fs");
+const path = require("path");
+const argv = process.argv.slice(2);
+const options = {};
+const words = [];
+const flags = new Set(["--no-cli-pager", "--version"]);
+for (let i = 0; i < argv.length; i++) {
+  if (flags.has(argv[i])) options[argv[i]] = true;
+  else if (argv[i].startsWith("--")) options[argv[i]] = argv[++i];
+  else words.push(argv[i]);
+}
+if (process.env.STUB_LOG) fs.appendFileSync(process.env.STUB_LOG, `${JSON.stringify({ argv, profile: options["--profile"] || process.env.AWS_PROFILE || null })}\n`);
+const scenario = JSON.parse(fs.readFileSync(process.env.STUB_SCENARIO, "utf8"));
+const name = options["--version"] ? "--version" : words.join(" ");
+const subject = options["--bucket"] || options["--name"];
+const answer = scenario[`${name} ${subject}`] ?? scenario[name];
+
+if (answer === undefined) { process.stderr.write(`stub: no answer for "${name} ${subject || ""}"\n`); process.exit(99); }
+if (answer.error) {
+  process.stderr.write(`\naws: [ERROR]: An error occurred (${answer.error}) when calling the ${words[1]} operation: ${answer.message || "denied"}\n`);
+  process.exit(254);
+}
+if (answer.stderr !== undefined) { process.stderr.write(answer.stderr); process.exit(answer.status || 255); }
+if (answer.file) {
+  const body = fs.readFileSync(path.join(path.dirname(process.env.STUB_SCENARIO), answer.file));
+  process.stdout.write(answer.wrap === "report" ? JSON.stringify({ Content: body.toString("base64"), ReportFormat: "text/csv" }) : body);
+} else process.stdout.write(typeof answer === "string" ? answer : JSON.stringify(answer));

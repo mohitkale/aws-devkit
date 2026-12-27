@@ -1,0 +1,5 @@
+#!/usr/bin/env node
+"use strict";
+// Stand-in for kubectl. It only knows how to report the current context.
+if (process.argv.slice(2).join(" ") !== "config current-context" || !process.env.STUB_KUBE_CONTEXT) process.exit(1);
+process.stdout.write(`${process.env.STUB_KUBE_CONTEXT}\n`);

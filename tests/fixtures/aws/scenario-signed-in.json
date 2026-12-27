@@ -1,0 +1,33 @@
+{
+  "--version": "aws-cli/2.44.8 Python/3.14.0 Linux/6.8 exe/x86_64",
+  "sts get-caller-identity": { "UserId": "AROAEXAMPLE:ana", "Account": "111122223333", "Arn": "arn:aws:sts::111122223333:assumed-role/PlatformAdmin/ana" },
+  "iam list-account-aliases": { "AccountAliases": ["example-prod"] },
+  "configure get region": "eu-west-1",
+  "iam get-account-authorization-details": { "file": "authorization-details.json" },
+  "iam generate-credential-report": { "State": "COMPLETE" },
+  "iam get-credential-report": { "file": "credential-report.csv", "wrap": "report" },
+
+  "s3control get-public-access-block": { "error": "NoSuchPublicAccessBlockConfiguration" },
+  "s3api list-buckets": { "Buckets": [
+    { "Name": "site-assets", "BucketRegion": "eu-west-1" },
+    { "Name": "invoices", "BucketRegion": "eu-west-1" },
+    { "Name": "old-uploads", "BucketRegion": "us-east-1" },
+    { "Name": "partner-share", "BucketRegion": "us-east-1" },
+    { "Name": "locked-down", "BucketRegion": "eu-west-1" }
+  ] },
+  "s3control list-access-points": { "AccessPointList": [] },
+  "s3api get-bucket-acl": { "Grants": [] },
+  "s3api get-bucket-ownership-controls": { "OwnershipControls": { "Rules": [{ "ObjectOwnership": "BucketOwnerEnforced" }] } },
+  "s3api get-bucket-policy-status": { "error": "NoSuchBucketPolicy" },
+  "s3api get-public-access-block": { "PublicAccessBlockConfiguration": { "BlockPublicAcls": true, "IgnorePublicAcls": true, "BlockPublicPolicy": true, "RestrictPublicBuckets": true } },
+
+  "s3api get-public-access-block site-assets": { "error": "NoSuchPublicAccessBlockConfiguration" },
+  "s3api get-bucket-policy-status site-assets": { "PolicyStatus": { "IsPublic": true } },
+  "s3api get-bucket-policy site-assets": { "Policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"PublicRead\",\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::site-assets/*\"}]}" },
+
+  "s3api get-public-access-block old-uploads": { "error": "NoSuchPublicAccessBlockConfiguration" },
+  "s3api get-bucket-ownership-controls old-uploads": { "error": "OwnershipControlsNotFoundError" },
+  "s3api get-bucket-acl old-uploads": { "Grants": [{ "Grantee": { "Type": "Group", "URI": "http://acs.amazonaws.com/groups/global/AllUsers" }, "Permission": "WRITE" }] },
+
+  "s3api get-bucket-policy-status partner-share": { "error": "AccessDenied" }
+}

@@ -1,0 +1,5 @@
+{
+  "--version": "aws-cli/2.31.0 Python/3.13.7 Darwin/25 exe/arm64",
+  "sts get-caller-identity": { "stderr": "\naws: [ERROR]: Error when retrieving token from sso: Token has expired and refresh failed\n" },
+  "configure get region": { "stderr": "", "status": 1 }
+}

@@ -1,0 +1,7 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Sid": "Deploy", "Effect": "Allow", "Action": ["lambda:UpdateFunctionCode", "iam:PassRole", "iam:PutRolePolicy"], "Resource": "*" },
+    { "Sid": "Secrets", "Effect": "Allow", "Action": "secretsmanager:Get*", "Resource": "*" }
+  ]
+}
