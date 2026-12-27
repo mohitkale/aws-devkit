@@ -1,8 +1,9 @@
 ---
-name: container-deploy
+name: aws-container-deploy
 description: Prepare a container for Amazon ECS on Fargate or Amazon EKS. Use when the user wants to deploy a Docker image to AWS, write or review an ECS task definition or service, write Kubernetes manifests for EKS with Pod Identity and an Application Load Balancer, push to ECR, choose between ECS and EKS, or move off App Runner.
-argument-hint: "<ecs|eks> [app-name] [region]"
-allowed-tools: Read Write Edit Glob Grep Bash(aws ecs describe-services *) Bash(aws ecs describe-clusters *) Bash(aws ecr describe-repositories *) Bash(aws ecr describe-images *) Bash(aws eks describe-cluster *) Bash(aws eks describe-cluster-versions *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/whoami.js" *) Bash(kubectl config current-context) Bash(kubectl get ingressclass *)
+license: MIT
+compatibility: Checking and deploying need AWS CLI v2, signed in, Node.js 22 or later, and Docker. EKS also needs kubectl.
+allowed-tools: Read Write Edit Glob Grep Bash(aws ecs describe-services *) Bash(aws ecs describe-clusters *) Bash(aws ecr describe-repositories *) Bash(aws ecr describe-images *) Bash(aws eks describe-cluster *) Bash(aws eks describe-cluster-versions *) Bash(kubectl config current-context) Bash(kubectl get ingressclass *)
 ---
 
 # Deploy a container to ECS or EKS
@@ -32,6 +33,20 @@ Read the Dockerfile and the app. You need:
 
 Ask only for what the code does not tell you. If the image runs as root, add a non-root `USER` to the Dockerfile, because the templates run as user 10001.
 
+## Account, approval, and secrets
+
+Writing files needs no AWS account. Before the first command that reaches AWS, check where it will go. Run this from this skill's folder, the folder that holds this file:
+
+```bash
+node scripts/whoami.cjs --profile <profile>
+```
+
+Show the user the account, identity, and Region. Stop if they meant a different one. Without Node.js, use `aws sts get-caller-identity` and `aws configure get region`.
+
+**Ask before every change.** Before a command that creates, updates, deletes, pushes, deploys, or applies anything, show the command, account, Region, and profile, and wait for a clear yes. Do this even if the tool would run without asking. One yes covers one command. If you cannot confirm the account, do not run it.
+
+**Keep credentials out of the conversation.** Do not read `~/.aws/credentials`, or the token caches in `~/.aws/sso/cache` and `~/.aws/login/cache`. Do not run a command that prints a secret, such as `aws secretsmanager get-secret-value`, `aws configure export-credentials`, `aws iam create-access-key`, or `aws ssm get-parameter --with-decryption`. If the user needs the value, they can run it in their own terminal.
+
 ## Push the image
 
 These change ECR, so they need approval:
@@ -51,7 +66,7 @@ aws ecr describe-images --repository-name <app> --image-ids imageTag=<git-sha> -
 
 ## ECS on Fargate
 
-Start from `${CLAUDE_SKILL_DIR}/templates/ecs/task-definition.json` and `service.json`. Replace every `<placeholder>`.
+Start from [templates/ecs/task-definition.json](templates/ecs/task-definition.json) and [templates/ecs/service.json](templates/ecs/service.json). Replace every `<placeholder>`.
 
 **Two roles, two jobs.** The execution role lets ECS pull the image, write logs and read the secrets in the task definition. The task role is what the application uses. Do not reuse one for both. The managed policy `AmazonECSTaskExecutionRolePolicy` covers images and logs. Add `secretsmanager:GetSecretValue` on the exact secret ARNs.
 
@@ -99,7 +114,7 @@ The infrastructure role uses the managed policy `AmazonECSInfrastructureRoleforE
 
 ## EKS
 
-Start from `${CLAUDE_SKILL_DIR}/templates/eks/app.yaml`. It has a ServiceAccount, Deployment, Service, PodDisruptionBudget, HorizontalPodAutoscaler and Ingress.
+Start from [templates/eks/app.yaml](templates/eks/app.yaml). It has a ServiceAccount, Deployment, Service, PodDisruptionBudget, HorizontalPodAutoscaler and Ingress.
 
 1. Look at the cluster:
 
@@ -131,7 +146,7 @@ Start from `${CLAUDE_SKILL_DIR}/templates/eks/app.yaml`. It has a ServiceAccount
 
    Auto Mode includes the Pod Identity agent. Other clusters need the `eks-pod-identity-agent` add-on. Keep IRSA if the cluster already uses it everywhere, and for Fargate pods.
 
-3. **Load balancer**: if there is no `alb` IngressClass and Auto Mode is on, use `templates/eks/ingressclass-auto-mode.yaml`. It is internal by default. In Auto Mode, put the certificate, the scheme and the group in IngressClassParams. Without Auto Mode, the AWS Load Balancer Controller must be installed.
+3. **Load balancer**: if there is no `alb` IngressClass and Auto Mode is on, use [templates/eks/ingressclass-auto-mode.yaml](templates/eks/ingressclass-auto-mode.yaml). It is internal by default. In Auto Mode, put the certificate, the scheme and the group in IngressClassParams. Without Auto Mode, the AWS Load Balancer Controller must be installed.
 
 4. **Scaling**: the HorizontalPodAutoscaler needs Metrics Server.
 

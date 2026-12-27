@@ -3,14 +3,14 @@
 // Read-only IAM audit of an account, or an offline check of policy JSON files.
 // Policies are read into memory and never written to disk.
 const fs = require("fs");
-const { aws, json, identity, parseArgs } = require("../lib/aws");
-const { auditAccount, auditCredentials, auditPolicy, auditTrust } = require("../lib/iam-rules");
-const { printFindings } = require("../lib/report");
+const { aws, json, identity, parseArgs } = require("../lib/aws.cjs");
+const { auditAccount, auditCredentials, auditPolicy, auditTrust } = require("../lib/iam-rules.cjs");
+const { printFindings } = require("../lib/report.cjs");
 
 const USAGE = `Usage:
-  iam-audit.js [--profile NAME] [--json]
-  iam-audit.js --policy FILE [--policy FILE ...] [--json]
-  iam-audit.js --input AUTHORIZATION_DETAILS.json [--credential-report REPORT.csv] [--json]`;
+  iam-audit.cjs [--profile NAME] [--json]
+  iam-audit.cjs --policy FILE [--policy FILE ...] [--json]
+  iam-audit.cjs --input AUTHORIZATION_DETAILS.json [--credential-report REPORT.csv] [--json]`;
 
 function fail(message) { console.error(message); process.exit(1); }
 function readFile(file) {
@@ -19,6 +19,8 @@ function readFile(file) {
 function readJson(file) {
   try { return JSON.parse(readFile(file)); } catch { return fail(`${file} is not valid JSON`); }
 }
+
+if (process.argv.includes("--help")) { console.log(USAGE); process.exit(0); }
 
 let args;
 try { args = parseArgs(process.argv.slice(2), { values: ["profile", "region", "input", "credential-report"], flags: ["json"], lists: ["policy"] }); }
@@ -51,7 +53,7 @@ if (args.policy) {
     if (args["credential-report"]) report = readFile(args["credential-report"]);
   } else {
     const who = identity(args);
-    if (!who.ok) fail(`Cannot audit: ${who.error}. Run /aws-devkit:doctor.`);
+    if (!who.ok) fail(`Cannot audit: ${who.error}. Sign in with \`aws login\` or \`aws sso login\`, then try again.`);
     account = who.account;
     scope = `account ${who.account}, read as ${who.type} ${who.name}`;
     const d = json(aws(["iam", "get-account-authorization-details"], args, { timeout: 300000 }));

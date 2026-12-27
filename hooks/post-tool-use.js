@@ -2,12 +2,12 @@
 "use strict";
 // After a command: remind Claude to verify a change, or name the usual fix for a
 // common AWS error. Runs for both PostToolUse and PostToolUseFailure.
-const { classifyCommand } = require("../lib/classify");
+const { classifyCommand } = require("../lib/classify.cjs");
 
 const FOLLOW_UPS = [
   [/^(terraform|tofu) apply$/, "Terraform apply was invoked. Confirm the final status line before treating the change as complete, then run `terraform plan` to check for drift."],
   [/^(cdk|sam) deploy$|^aws cloudformation (deploy|create-stack|update-stack|execute-change-set)$/, "A CloudFormation deployment was invoked. Confirm the stack status with `aws cloudformation describe-stacks --stack-name <name> --query 'Stacks[0].StackStatus'`. On a rollback, read the first CREATE_FAILED or UPDATE_FAILED event, not the last."],
-  [/^aws iam (attach|put|create|add|update|set|detach|delete|remove)-/, "IAM was changed. Run `/aws-devkit:iam-audit` to check for broad access. IAM changes can take a short time to reach every Region."],
+  [/^aws iam (attach|put|create|add|update|set|detach|delete|remove)-/, "IAM was changed. Run `/aws-devkit:aws-iam-audit` to check for broad access. IAM changes can take a short time to reach every Region."],
   [/^aws s3api (put|delete)-(bucket-policy|bucket-acl|object-acl|public-access-block|bucket-ownership-controls)$|^aws s3control (put|delete)-public-access-block$/, "S3 access settings were changed. Run `/aws-devkit:s3-public-check` to confirm nothing is public by accident."],
   [/^aws ecs (update-service|create-service|create-express-gateway-service|update-express-gateway-service)$/, "An ECS deployment was invoked. Check `rolloutState` with `aws ecs describe-services`. If tasks stop, `/aws-devkit:aws-debug <service>` reads the stopped reason."],
   [/^aws lambda (update-function-code|update-function-configuration|create-function)$/, "A Lambda function was changed. Wait with `aws lambda wait function-updated-v2 --function-name <name>`, then check its logs."]

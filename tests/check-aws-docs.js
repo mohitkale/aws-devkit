@@ -4,7 +4,7 @@
 // the current CLI reference, with the options we pass? Calls no AWS API.
 const fs = require("node:fs");
 const path = require("node:path");
-const { parseCommands } = require("../lib/shell");
+const { parseCommands } = require("../lib/shell.cjs");
 
 const ROOT = path.join(__dirname, "..");
 const REFERENCE = "https://awscli.amazonaws.com/v2/documentation/api/latest/reference";

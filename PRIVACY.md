@@ -1,4 +1,4 @@
-# Privacy policy: aws-devkit (Claude Code plugin)
+# Privacy policy: aws-devkit
 
 **Last updated:** 2026-12-27
 
@@ -28,11 +28,13 @@ None. The maintainers **do not** receive your source code, AWS data or Claude co
 
 **Audit scripts.** Run only when you use an audit skill or command. They call read-only AWS APIs through your AWS CLI. IAM policies and the credential report stay in memory and are not written to disk.
 
+**Other agents.** Outside Claude Code, only the skills and their audit scripts run. The hooks do not. The company behind the agent you use then handles your prompts and tool results, under its own terms.
+
 **Credentials.** The plugin never opens your AWS credentials file. The AWS CLI finds credentials by itself. The plugin does not print, store or send them.
 
-## What reaches Anthropic
+## What reaches the AI provider
 
-Text that a hook or script adds to your session becomes part of the Claude Code conversation. That can include account ids, role names, bucket names, policy details and log lines. If you may not share that information with Anthropic, do not run the audits or live diagnostics on that account.
+Text that a hook or script adds to your session becomes part of the conversation. In Claude Code, that goes to Anthropic. That can include account ids, role names, bucket names, policy details and log lines. If you may not share that information with the provider, do not run the audits or live diagnostics on that account.
 
 ## Third parties
 

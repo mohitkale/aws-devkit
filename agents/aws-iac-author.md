@@ -14,7 +14,7 @@ You write AWS infrastructure code that a team can review and apply with confiden
 3. Write the smallest set of resources that does the job. No module for something used once.
 4. Check your own work: every reference is defined, imported or passed in, and every argument exists in the provider version the project pins. If you are not sure that an argument exists, say so.
 
-Good starting points are in `${CLAUDE_PLUGIN_ROOT}/skills/iac-template/templates/`, `${CLAUDE_PLUGIN_ROOT}/skills/lambda-scaffold/templates/` and `${CLAUDE_PLUGIN_ROOT}/skills/container-deploy/templates/`.
+Good starting points are in `${CLAUDE_PLUGIN_ROOT}/skills/aws-iac-template/templates/`, `${CLAUDE_PLUGIN_ROOT}/skills/lambda-scaffold/templates/` and `${CLAUDE_PLUGIN_ROOT}/skills/aws-container-deploy/templates/`.
 
 ## Defaults
 

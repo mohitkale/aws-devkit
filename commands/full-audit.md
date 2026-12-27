@@ -1,7 +1,7 @@
 ---
 description: Run the full read-only AWS audit in one command. Combines doctor, whoami, the IAM audit and the S3 public-access check into a single report. Use before a release, a handover or a security review, and only when explicitly asked.
 argument-hint: "[--profile name]"
-allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/doctor.js" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/whoami.js" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/iam-audit.js" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/s3-public-check.js" *) Read
+allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/doctor.cjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/whoami.cjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/iam-audit.cjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/s3-public-check.cjs" *) Read
 ---
 
 # Full AWS audit
@@ -13,8 +13,8 @@ One account, read-only, one report. If `$ARGUMENTS` names a profile, add `--prof
 1. Check the tools and the target. If the CLI is missing or signed out, stop here and say so.
 
    ```bash
-   node "${CLAUDE_PLUGIN_ROOT}/scripts/doctor.js"
-   node "${CLAUDE_PLUGIN_ROOT}/scripts/whoami.js"
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/doctor.cjs"
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/whoami.cjs"
    ```
 
 2. Tell the user which account you are about to audit.
@@ -22,11 +22,11 @@ One account, read-only, one report. If `$ARGUMENTS` names a profile, add `--prof
 3. Run both audits. They do not depend on each other, so run them at the same time. If one fails, note why and carry on with the other.
 
    ```bash
-   node "${CLAUDE_PLUGIN_ROOT}/scripts/iam-audit.js"
-   node "${CLAUDE_PLUGIN_ROOT}/scripts/s3-public-check.js"
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/iam-audit.cjs"
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/s3-public-check.cjs"
    ```
 
-4. Combine the results. For narrower IAM choices, read `${CLAUDE_PLUGIN_ROOT}/reference/iam-risky-permissions.md`.
+4. Combine the results. For narrower IAM choices, read `${CLAUDE_PLUGIN_ROOT}/skills/aws-iam-audit/references/iam-risky-permissions.md`.
 
 ## Output format
 

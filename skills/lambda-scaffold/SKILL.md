@@ -1,7 +1,8 @@
 ---
 name: lambda-scaffold
 description: Scaffold an AWS Lambda function with an AWS SAM template, handler, tests, log retention and least-privilege permissions. Use when the user asks to create a Lambda function, add an HTTP API, SQS, S3 or scheduled trigger, choose a Lambda runtime, or upgrade a function from a deprecated runtime. Node.js and Python templates included.
-argument-hint: "<node|python> <http|sqs|s3|schedule> [function-name]"
+license: MIT
+compatibility: Tests need Node.js 22 or later, or Python 3. Building and deploying need the AWS SAM CLI.
 allowed-tools: Read Write Edit Glob Grep Bash(sam validate *) Bash(sam build *) Bash(node --test *) Bash(python3 -m unittest *)
 ---
 
@@ -11,15 +12,15 @@ Write a function that runs, has tests, and can be deployed without fixing the se
 
 ## Inputs
 
-`$ARGUMENTS` is the language, the trigger and an optional name. Examples: `node http create-order`, `python sqs process-orders`. Ask for whatever is missing.
+The user gives the language and the trigger, and may give a name. Examples: `node http create-order`, `python sqs process-orders`. Ask for whatever is missing.
 
 ## Steps
 
-1. Look at the project first. If it already uses SAM, CDK, Terraform or another framework, add to that. Do not create a second way to deploy. For CDK and Terraform, use `/aws-devkit:iac-template` for the infrastructure and this skill for the handler.
+1. Look at the project first. If it already uses SAM, CDK, Terraform or another framework, add to that. Do not create a second way to deploy. For CDK and Terraform, use this skill for the handler, and the `aws-iac-template` skill for the infrastructure if it is installed.
 2. Pick the runtime from the table below.
 3. Copy the closest template and rename things to fit:
-   - `${CLAUDE_SKILL_DIR}/templates/node-http/`: HTTP API with IAM authorization
-   - `${CLAUDE_SKILL_DIR}/templates/python-sqs/`: SQS queue, dead-letter queue, partial batch failures and an alarm
+   - `templates/node-http/`: HTTP API with IAM authorization
+   - `templates/python-sqs/`: SQS queue, dead-letter queue, partial batch failures and an alarm
 4. List the files you will write, then write them.
 5. Run the tests, then the checks that are available:
 
@@ -30,8 +31,22 @@ Write a function that runs, has tests, and can be deployed without fixing the se
    sam build
    ```
 
-   Run `sam validate --lint` only on a project the user trusts. It loads the `.cfnlintrc` file in the folder, which can run code.
+   `node --test` is for the Node.js template and `python3` for the Python one. Run `sam validate --lint` only on a project the user trusts. It loads the `.cfnlintrc` file in the folder, which can run code.
 6. Tell the user how to deploy. Do not deploy unless they ask: `sam deploy --guided`.
+
+## Account, approval, and secrets
+
+Writing files needs no AWS account. Before the first command that reaches AWS, check where it will go. Run this from this skill's folder, the folder that holds this file:
+
+```bash
+node scripts/whoami.cjs --profile <profile>
+```
+
+Show the user the account, identity, and Region. Stop if they meant a different one. Without Node.js, use `aws sts get-caller-identity` and `aws configure get region`.
+
+**Ask before every change.** Before a command that creates, updates, deletes, pushes, deploys, or applies anything, show the command, account, Region, and profile, and wait for a clear yes. Do this even if the tool would run without asking. One yes covers one command. If you cannot confirm the account, do not run it.
+
+**Keep credentials out of the conversation.** Do not read `~/.aws/credentials`, or the token caches in `~/.aws/sso/cache` and `~/.aws/login/cache`. Do not run a command that prints a secret, such as `aws secretsmanager get-secret-value`, `aws configure export-credentials`, `aws iam create-access-key`, or `aws ssm get-parameter --with-decryption`. If the user needs the value, they can run it in their own terminal.
 
 ## Runtimes
 

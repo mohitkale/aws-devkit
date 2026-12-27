@@ -4,8 +4,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { FIXTURES, run } = require("./helpers");
-const { classifyAws } = require("../lib/classify");
-const rules = require("../lib/iam-rules");
+const { classifyAws } = require("../lib/classify.cjs");
+const rules = require("../lib/iam-rules.cjs");
 
 const NOW = Date.parse("2026-07-01T09:00:00Z");
 const policy = name => path.join(FIXTURES, "policies", name);
@@ -39,7 +39,7 @@ test("credential report rules", () => {
 
 test("single policy files are checked offline", () => {
   const check = name => {
-    const r = run("scripts/iam-audit.js", { args: ["--policy", policy(name), "--json"], noCli: true });
+    const r = run("scripts/iam-audit.cjs", { args: ["--policy", policy(name), "--json"], noCli: true });
     assert.equal(r.status, 0, r.stderr);
     return JSON.parse(r.stdout).findings.map(f => f.id).sort();
   };
@@ -65,13 +65,13 @@ test("IAM rule edges", () => {
 });
 
 test("the IAM audit reads the account and says what it could not read", () => {
-  const r = run("scripts/iam-audit.js");
+  const r = run("scripts/iam-audit.cjs");
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /account 111122223333/);
   assert.match(r.stdout, /root-access-key/);
   assert.match(r.stdout, /2 users, 1 groups, 4 roles, credential report/);
   onlyReads(r.calls);
-  const signedOut = run("scripts/iam-audit.js", { scenario: "expired" });
+  const signedOut = run("scripts/iam-audit.cjs", { scenario: "expired" });
   assert.equal(signedOut.status, 1);
   assert.doesNotMatch(signedOut.stdout, /No findings/);
 });

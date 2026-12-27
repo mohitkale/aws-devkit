@@ -6,9 +6,9 @@
 //   anything else       -> stay silent and let Claude Code decide as usual
 const path = require("path");
 const { spawnSync } = require("child_process");
-const { classifyCommand, CREDENTIAL_FILE } = require("../lib/classify");
-const { identity, region } = require("../lib/aws");
-const { inspectTerraform, readText } = require("../lib/terraform");
+const { classifyCommand, CREDENTIAL_FILE } = require("../lib/classify.cjs");
+const { identity, region } = require("../lib/aws.cjs");
+const { inspectTerraform, readText } = require("../lib/terraform.cjs");
 
 const LOOKUP = { timeout: 8000 };
 const MENTIONS_TOOL = /\b(aws|terraform|tofu|cdk|sam|eksctl|kubectl|helm)\b|AWS_(SECRET|SESSION)/;

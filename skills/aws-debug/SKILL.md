@@ -1,23 +1,34 @@
 ---
 name: aws-debug
 description: Diagnose AWS failures with the AWS CLI and CloudWatch. Use when a Lambda function errors, times out or is throttled, an ECS service will not reach a steady state or its tasks stop, an EKS pod is in CrashLoopBackOff or ImagePullBackOff, API Gateway or a load balancer returns 5xx, or an AWS call fails with AccessDenied. Shows the exact logs and metrics commands. Read-only.
-argument-hint: "[lambda|ecs|eks|alb|access-denied] [name] [region]"
-allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/whoami.js" *) Bash(aws logs tail *) Bash(aws logs describe-log-groups *) Bash(aws logs filter-log-events *) Bash(aws logs start-query *) Bash(aws logs get-query-results *) Bash(aws cloudwatch get-metric-statistics *) Bash(aws cloudwatch describe-alarms *) Bash(aws lambda get-function-concurrency *) Bash(aws lambda list-event-source-mappings *) Bash(aws ecs describe-services *) Bash(aws ecs describe-tasks *) Bash(aws ecs list-tasks *) Bash(aws elbv2 describe-target-health *) Bash(aws eks describe-cluster *) Bash(aws eks list-pod-identity-associations *) Bash(aws cloudformation describe-stack-events *) Bash(aws cloudtrail lookup-events *) Bash(kubectl get pods *) Bash(kubectl get events *) Bash(kubectl describe pod *) Bash(kubectl logs *) Read Grep Glob
+license: MIT
+compatibility: Needs AWS CLI v2, signed in, and Node.js 22 or later. EKS checks also need kubectl.
+allowed-tools: Bash(aws logs tail *) Bash(aws logs describe-log-groups *) Bash(aws logs filter-log-events *) Bash(aws logs start-query *) Bash(aws logs get-query-results *) Bash(aws cloudwatch get-metric-statistics *) Bash(aws cloudwatch describe-alarms *) Bash(aws lambda get-function-concurrency *) Bash(aws lambda list-event-source-mappings *) Bash(aws ecs describe-services *) Bash(aws ecs describe-tasks *) Bash(aws ecs list-tasks *) Bash(aws elbv2 describe-target-health *) Bash(aws eks describe-cluster *) Bash(aws eks list-pod-identity-associations *) Bash(aws cloudformation describe-stack-events *) Bash(aws cloudtrail lookup-events *) Bash(kubectl get pods *) Bash(kubectl get events *) Bash(kubectl describe pod *) Bash(kubectl logs *) Read Grep Glob
 ---
 
 # Diagnose AWS failures
 
 Find the cause from evidence, then suggest one fix.
 
+## Account, approval, and secrets
+
+Writing files needs no AWS account. Before the first command that reaches AWS, check where it will go. Run this from this skill's folder, the folder that holds this file:
+
+```bash
+node scripts/whoami.cjs --profile <profile>
+```
+
+Show the user the account, identity, and Region. Stop if they meant a different one. Without Node.js, use `aws sts get-caller-identity` and `aws configure get region`.
+
+**Ask before every change.** Before a command that creates, updates, deletes, pushes, deploys, or applies anything, show the command, account, Region, and profile, and wait for a clear yes. Do this even if the tool would run without asking. One yes covers one command. If you cannot confirm the account, do not run it.
+
+**Keep credentials out of the conversation.** Do not read `~/.aws/credentials`, or the token caches in `~/.aws/sso/cache` and `~/.aws/login/cache`. Do not run a command that prints a secret, such as `aws secretsmanager get-secret-value`, `aws configure export-credentials`, `aws iam create-access-key`, or `aws ssm get-parameter --with-decryption`. If the user needs the value, they can run it in their own terminal.
+
 ## Before you start
 
 You need the resource name, the Region and roughly when it broke. Ask for what is missing.
 
-```bash
-node "${CLAUDE_PLUGIN_ROOT}/scripts/whoami.js" --profile <profile>
-```
-
-Most "not found" errors are the wrong account or the wrong Region. Check both first. Add the same `--profile` and `--region` to every command below.
+Most "not found" errors are the wrong account or the wrong Region. Check both first, as described above. Add the same `--profile` and `--region` to every command below.
 
 Keep log reads small: start with 15 minutes, then widen. Logs can hold personal data and tokens, so quote only the lines that prove the cause.
 
@@ -30,7 +41,7 @@ aws lambda get-function-concurrency --function-name <name>
 aws lambda list-event-source-mappings --function-name <name>
 ```
 
-Always pass `--query` to the first command. The full output includes environment variable values, and the plugin blocks it. The names alone are safe: `--query 'keys(Environment.Variables)'`.
+Always pass `--query` to the first command. The full output includes environment variable values, which often hold secrets. The names alone are safe: `--query 'keys(Environment.Variables)'`.
 
 If `logGroup` is not `/aws/lambda/<name>`, tail that group instead.
 

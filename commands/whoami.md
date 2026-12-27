@@ -1,7 +1,7 @@
 ---
 description: Show which AWS account, role and Region the next command would use. Use before any operation that changes AWS, so the user can confirm the target. Read-only.
 argument-hint: "[--profile name]"
-allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/whoami.js" *) Bash(aws configure list-profiles *)
+allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/whoami.cjs" *) Bash(aws configure list-profiles *)
 ---
 
 # Who am I in AWS right now?
@@ -9,7 +9,7 @@ allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/whoami.js" *) Bash(aws c
 Run this, adding `--profile <name>` if `$ARGUMENTS` names one:
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/scripts/whoami.js"
+node "${CLAUDE_PLUGIN_ROOT}/scripts/whoami.cjs"
 ```
 
 Show the output as it is. If the user is choosing between accounts, list the profile names too:

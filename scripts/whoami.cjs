@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 "use strict";
 // Read-only: which account, role and Region would the next AWS command use?
-const { aws, json, identity, region, parseArgs } = require("../lib/aws");
+const { aws, json, identity, region, parseArgs } = require("../lib/aws.cjs");
+
+const USAGE = "Usage: whoami.cjs [--profile NAME] [--region REGION]";
+if (process.argv.includes("--help")) { console.log(USAGE); process.exit(0); }
 
 let args;
 try { args = parseArgs(process.argv.slice(2), { values: ["profile", "region"] }); }
-catch (e) { console.error(`${e.message}\nUsage: whoami.js [--profile NAME] [--region REGION]`); process.exit(2); }
+catch (e) { console.error(`${e.message}\n${USAGE}`); process.exit(2); }
 
 const profile = args.profile || process.env.AWS_PROFILE || "default";
 const who = identity(args);

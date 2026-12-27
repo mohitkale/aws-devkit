@@ -4,8 +4,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { ROOT } = require("./helpers");
-const { classifyCommand } = require("../lib/classify");
-const { parseCommands } = require("../lib/shell");
+const { classifyCommand } = require("../lib/classify.cjs");
+const { parseCommands } = require("../lib/shell.cjs");
 
 const read = file => fs.readFileSync(path.join(ROOT, file), "utf8");
 const files = [];
@@ -47,7 +47,7 @@ test("pre-approved commands can only read", () => {
     for (const [, rule] of (frontmatter(file)["allowed-tools"] || "").matchAll(/Bash\(([^)]*)\)/g)) {
       const command = rule.replace(/ \*$/, "");
       if (command.startsWith("node \"${CLAUDE_PLUGIN_ROOT}/scripts/")) {
-        assert.ok(files.includes(/scripts\/[\w-]+\.js/.exec(command)[0]), `${file}: ${command}`);
+        assert.ok(files.includes(/scripts\/[\w-]+\.cjs/.exec(command)[0]), `${file}: ${command}`);
         continue;
       }
       if (/^(node --test|python3 -m unittest)$/.test(command)) continue;
@@ -72,7 +72,6 @@ test("files that the text points to exist", () => {
   for (const file of markdown) {
     const text = read(file);
     for (const [, target] of text.matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/([\w./-]+)/g)) assert.ok(fs.existsSync(path.join(ROOT, target)), `${file}: ${target}`);
-    for (const [, target] of text.matchAll(/\$\{CLAUDE_SKILL_DIR\}\/([\w./-]+)/g)) assert.ok(fs.existsSync(path.join(ROOT, path.dirname(file), target)), `${file}: ${target}`);
     for (const [, target] of text.matchAll(/\]\((?!https?:|#)([^)]+)\)/g)) assert.ok(fs.existsSync(path.join(ROOT, path.dirname(file), target)), `${file}: ${target}`);
     for (const [, name] of text.matchAll(/\/aws-devkit:([a-z0-9-]+)/g)) {
       assert.ok(components.some(c => c === `skills/${name}/SKILL.md` || c === `commands/${name}.md`), `${file}: /aws-devkit:${name}`);

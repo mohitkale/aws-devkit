@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 "use strict";
 // Read-only: which general purpose S3 buckets can the public reach?
-const { awsAsync, aws, json, identity, region, parseArgs } = require("../lib/aws");
-const { FLAGS, auditBucket } = require("../lib/s3-rules");
-const { printFindings } = require("../lib/report");
+const { awsAsync, aws, json, identity, region, parseArgs } = require("../lib/aws.cjs");
+const { FLAGS, auditBucket } = require("../lib/s3-rules.cjs");
+const { printFindings } = require("../lib/report.cjs");
 
-const USAGE = "Usage: s3-public-check.js [--bucket NAME ...] [--profile NAME] [--region REGION] [--json]";
+const USAGE = "Usage: s3-public-check.cjs [--bucket NAME ...] [--profile NAME] [--region REGION] [--json]";
 const PARALLEL = 8;
 // "This setting does not exist" is an answer, not a failure.
 const ABSENT = new Set(["NoSuchPublicAccessBlockConfiguration", "NoSuchBucketPolicy", "NoSuchAccessPointPolicy", "OwnershipControlsNotFoundError"]);
+
+if (process.argv.includes("--help")) { console.log(USAGE); process.exit(0); }
 
 let args;
 try { args = parseArgs(process.argv.slice(2), { values: ["profile", "region"], flags: ["json"], lists: ["bucket"] }); }
@@ -67,7 +69,7 @@ async function checkBucket({ name, region: bucketRegion }, who, account, account
 
 (async () => {
   const who = identity(args);
-  if (!who.ok) fail(`Cannot check: ${who.error}. Run /aws-devkit:doctor.`);
+  if (!who.ok) fail(`Cannot check: ${who.error}. Sign in with \`aws login\` or \`aws sso login\`, then try again.`);
 
   const accountResult = json(aws(["s3control", "get-public-access-block", "--account-id", who.account], { ...args, region: args.region || region(args).value || "us-east-1" }));
   const account = accountResult.ok ? accountResult.data.PublicAccessBlockConfiguration : null;

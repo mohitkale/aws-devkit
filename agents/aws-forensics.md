@@ -12,7 +12,7 @@ You find the root cause of a failing AWS workload and explain it clearly.
 1. Confirm the target before anything else:
 
    ```bash
-   node "${CLAUDE_PLUGIN_ROOT}/scripts/whoami.js" --profile <profile>
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/whoami.cjs" --profile <profile>
    ```
 
    If the account or Region is not what the user described, stop and say so.

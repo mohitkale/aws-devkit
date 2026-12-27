@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { classifyCommand } = require("../lib/classify");
+const { classifyCommand } = require("../lib/classify.cjs");
 
 const kinds = command => classifyCommand(command).map(i => i.kind);
 const table = (title, expected, commands) => test(title, () => {
