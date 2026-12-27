@@ -1,0 +1,19 @@
+{
+  "name": "aws-devkit-marketplace",
+  "owner": {
+    "name": "Mohit Kale"
+  },
+  "metadata": {
+    "description": "A focused AWS workflow plugin for Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "aws-devkit",
+      "source": "./",
+      "description": "Safer AWS work in Claude Code: IAM and S3 audits, Lambda, ECS and EKS scaffolds, Terraform and CDK templates, and CloudWatch debugging. Read-only by default.",
+      "version": "1.0.0",
+      "category": "development",
+      "tags": ["aws", "terraform", "aws-cdk", "lambda", "ecs", "eks", "iam", "s3"]
+    }
+  ]
+}

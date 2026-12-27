@@ -1,0 +1,22 @@
+{
+  "name": "aws-devkit",
+  "version": "1.0.0",
+  "description": "Safer AWS work in Claude Code: IAM and S3 audits, Lambda, ECS and EKS scaffolds, Terraform and CDK templates, and CloudWatch debugging. Read-only by default.",
+  "author": {
+    "name": "Mohit Kale"
+  },
+  "license": "MIT",
+  "keywords": [
+    "aws",
+    "terraform",
+    "aws-cdk",
+    "lambda",
+    "ecs",
+    "eks",
+    "iam",
+    "s3",
+    "cloudwatch"
+  ],
+  "homepage": "https://github.com/mohitkale/aws-devkit",
+  "repository": "https://github.com/mohitkale/aws-devkit.git"
+}
