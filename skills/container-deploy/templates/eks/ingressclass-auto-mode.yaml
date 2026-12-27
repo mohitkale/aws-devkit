@@ -1,0 +1,23 @@
+# EKS Auto Mode only. Clusters that run the AWS Load Balancer Controller use
+# elbv2.k8s.aws/v1beta1 and the controller name ingress.k8s.aws/alb instead.
+apiVersion: eks.amazonaws.com/v1
+kind: IngressClassParams
+metadata:
+  name: alb
+spec:
+  # Change to internet-facing only when the service must be public.
+  scheme: internal
+  targetType: ip
+  certificateARNs:
+    - <acm-certificate-arn>
+---
+apiVersion: networking.k8s.io/v1
+kind: IngressClass
+metadata:
+  name: alb
+spec:
+  controller: eks.amazonaws.com/alb
+  parameters:
+    apiGroup: eks.amazonaws.com
+    kind: IngressClassParams
+    name: alb

@@ -1,0 +1,24 @@
+{
+  "cluster": "<cluster>",
+  "serviceName": "web",
+  "taskDefinition": "web",
+  "desiredCount": 2,
+  "launchType": "FARGATE",
+  "platformVersion": "LATEST",
+  "deploymentConfiguration": {
+    "minimumHealthyPercent": 100,
+    "maximumPercent": 200,
+    "deploymentCircuitBreaker": { "enable": true, "rollback": true }
+  },
+  "networkConfiguration": {
+    "awsvpcConfiguration": {
+      "subnets": ["<private-subnet-a>", "<private-subnet-b>"],
+      "securityGroups": ["<service-security-group>"],
+      "assignPublicIp": "DISABLED"
+    }
+  },
+  "loadBalancers": [{ "targetGroupArn": "<target-group-arn>", "containerName": "web", "containerPort": 8080 }],
+  "healthCheckGracePeriodSeconds": 60,
+  "enableECSManagedTags": true,
+  "propagateTags": "SERVICE"
+}
