@@ -1,27 +1,38 @@
 ---
 name: s3-public-check
 description: Check whether S3 buckets are public. Use when the user asks if an S3 bucket is public or exposed, wants to audit S3 Block Public Access, bucket policies, ACLs or access points, or got a public bucket alert from Security Hub, Trusted Advisor or AWS. Read-only.
-argument-hint: "[bucket-name] [--profile name]"
-allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/s3-public-check.js" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/whoami.js" *) Bash(aws s3api get-bucket-policy *) Bash(aws s3api get-bucket-website *) Bash(aws s3api get-bucket-tagging *) Bash(aws cloudfront list-distributions *) Read Grep
+license: MIT
+compatibility: Needs AWS CLI v2, signed in, and Node.js 22 or later.
+allowed-tools: Bash(aws s3api get-bucket-policy *) Bash(aws s3api get-bucket-website *) Bash(aws s3api get-bucket-tagging *) Bash(aws cloudfront list-distributions *) Read Grep
 ---
 
 # Check S3 for public access
 
 Answer one question for each bucket: can someone outside the account reach it?
 
+## Account, approval, and secrets
+
+Writing files needs no AWS account. Before the first command that reaches AWS, check where it will go. Run this from this skill's folder, the folder that holds this file:
+
+```bash
+node scripts/whoami.cjs --profile <profile>
+```
+
+Show the user the account, identity, and Region. Stop if they meant a different one. Without Node.js, use `aws sts get-caller-identity` and `aws configure get region`.
+
+**Ask before every change.** Before a command that creates, updates, deletes, pushes, deploys, or applies anything, show the command, account, Region, and profile, and wait for a clear yes. Do this even if the tool would run without asking. One yes covers one command. If you cannot confirm the account, do not run it.
+
+**Keep credentials out of the conversation.** Do not read `~/.aws/credentials`, or the token caches in `~/.aws/sso/cache` and `~/.aws/login/cache`. Do not run a command that prints a secret, such as `aws secretsmanager get-secret-value`, `aws configure export-credentials`, `aws iam create-access-key`, or `aws ssm get-parameter --with-decryption`. If the user needs the value, they can run it in their own terminal.
+
 ## Steps
 
-1. Show the account and Region:
+1. Check the account, as described above.
+
+2. Check one bucket, or every bucket in the account, from this skill's folder:
 
    ```bash
-   node "${CLAUDE_PLUGIN_ROOT}/scripts/whoami.js" --profile <profile>
-   ```
-
-2. Check one bucket, or every bucket in the account:
-
-   ```bash
-   node "${CLAUDE_PLUGIN_ROOT}/scripts/s3-public-check.js" --bucket <bucket> --profile <profile>
-   node "${CLAUDE_PLUGIN_ROOT}/scripts/s3-public-check.js" --profile <profile>
+   node scripts/s3-public-check.cjs --bucket <bucket> --profile <profile>
+   node scripts/s3-public-check.cjs --profile <profile>
    ```
 
    It makes several read calls per bucket, so a large account takes a few minutes.
@@ -48,7 +59,7 @@ A blocked public policy is still worth fixing: the bucket opens as soon as someo
 
 ## Fixes to suggest
 
-Show these and let the user decide. Each one changes S3, so the plugin asks for approval with the account and Region.
+Show these and let the user decide. Each one changes S3, so show the account and Region and ask first.
 
 Turn on all four settings for one bucket:
 

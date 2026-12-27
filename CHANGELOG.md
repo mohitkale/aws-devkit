@@ -4,6 +4,23 @@ All notable changes to this plugin are documented here.
 
 The format is based on Keep a Changelog, and this plugin uses semantic versioning.
 
+## [1.1.0] - 2026-12-28
+
+### Added
+
+- The skills follow the open Agent Skills format, so Codex, Cursor and other agents can load them. They have not been tested inside those agents. Install them with `npx skills add mohitkale/aws-devkit`.
+- Every skill now tells the agent to show the account and Region, ask before each change, and keep credentials out of the conversation. Before, only the Claude Code hook did this.
+- The README says which protections are automatic, and in which agent.
+- A portable `plugin.json` in the root folder, next to the Claude Code one.
+- `tools/sync-skills.js` copies the shared scripts into each skill, and `tests/skills.test.js` checks that each skill runs when its folder is copied alone.
+
+### Changed
+
+- Three skills have clearer names, because some agents show only the name: `iam-audit` is now `aws-iam-audit`, `container-deploy` is `aws-container-deploy`, and `iac-template` is `aws-iac-template`. Use the new names in Claude Code too, such as `/aws-devkit:aws-iam-audit`.
+- Scripts and library files end in `.cjs`, so they also run inside projects that use ES modules.
+- The list of risky IAM permissions moved into `aws-iam-audit`.
+- Claude Code now asks before it runs a skill's script, because the rule that allowed it worked only inside the plugin. The commands `doctor`, `whoami` and `full-audit` are still allowed as before.
+
 ## [1.0.0] - 2026-12-27
 
 ### Added

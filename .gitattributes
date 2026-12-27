@@ -1,0 +1,3 @@
+# Copies made by tools/sync-skills.js
+skills/*/lib/** linguist-generated=true
+skills/*/scripts/** linguist-generated=true

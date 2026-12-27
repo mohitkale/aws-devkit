@@ -2,11 +2,14 @@
 "use strict";
 // Read-only: is this computer ready for AWS work?
 const { spawnSync } = require("child_process");
-const { aws, identity, region, parseArgs } = require("../lib/aws");
+const { aws, identity, region, parseArgs } = require("../lib/aws.cjs");
+
+const USAGE = "Usage: doctor.cjs [--profile NAME] [--region REGION]";
+if (process.argv.includes("--help")) { console.log(USAGE); process.exit(0); }
 
 let args;
 try { args = parseArgs(process.argv.slice(2), { values: ["profile", "region"] }); }
-catch (e) { console.error(`${e.message}\nUsage: doctor.js [--profile NAME] [--region REGION]`); process.exit(2); }
+catch (e) { console.error(`${e.message}\n${USAGE}`); process.exit(2); }
 
 function version(command, argv, pattern) {
   const r = spawnSync(command, argv, { encoding: "utf8", timeout: 15000, windowsHide: true });

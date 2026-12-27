@@ -1,7 +1,8 @@
 ---
-name: iac-template
+name: aws-iac-template
 description: Write Terraform or AWS CDK for AWS resources with private defaults, tags, encryption and least-privilege IAM. Use when the user asks for a Terraform module, a CDK stack or construct, an S3 bucket, IAM role, Lambda, ECS, RDS or DynamoDB as code, a Terraform S3 backend with state locking, or an upgrade to AWS provider v6. Also use to review existing AWS infrastructure code.
-argument-hint: "<terraform|cdk> <what to build>"
+license: MIT
+compatibility: Checking the code needs Terraform, OpenTofu, or Node.js with the AWS CDK. The account check needs AWS CLI v2 and Node.js 22 or later.
 allowed-tools: Read Write Edit Glob Grep Bash(terraform fmt *) Bash(terraform validate *) Bash(terraform version *) Bash(tofu fmt *) Bash(tofu validate *) Bash(cdk synth *) Bash(cdk --version *)
 ---
 
@@ -22,9 +23,23 @@ Read the existing code first: file layout, names, tags, module style and pinned 
 - who or what needs access to the resource
 - whether anything must be public. Assume that it does not.
 
+## Account, approval, and secrets
+
+Writing files needs no AWS account. Before the first command that reaches AWS, check where it will go. Run this from this skill's folder, the folder that holds this file:
+
+```bash
+node scripts/whoami.cjs --profile <profile>
+```
+
+Show the user the account, identity, and Region. Stop if they meant a different one. Without Node.js, use `aws sts get-caller-identity` and `aws configure get region`.
+
+**Ask before every change.** Before a command that creates, updates, deletes, pushes, deploys, or applies anything, show the command, account, Region, and profile, and wait for a clear yes. Do this even if the tool would run without asking. One yes covers one command. If you cannot confirm the account, do not run it.
+
+**Keep credentials out of the conversation.** Do not read `~/.aws/credentials`, or the token caches in `~/.aws/sso/cache` and `~/.aws/login/cache`. Do not run a command that prints a secret, such as `aws secretsmanager get-secret-value`, `aws configure export-credentials`, `aws iam create-access-key`, or `aws ssm get-parameter --with-decryption`. If the user needs the value, they can run it in their own terminal.
+
 ## Terraform
 
-Start from `${CLAUDE_SKILL_DIR}/templates/terraform/`. It builds a private bucket and a role that can use only that bucket.
+Start from the files in `templates/terraform/`. It builds a private bucket and a role that can use only that bucket.
 
 - Pin `hashicorp/aws` to `~> 6.0` and commit `.terraform.lock.hcl`. Version 6.75.0 was current on 2026-12-27.
 - Set `allowed_account_ids`, so that a wrong profile fails instead of changing the wrong account.
@@ -53,7 +68,7 @@ terraform validate
 
 ## CDK
 
-Start from `${CLAUDE_SKILL_DIR}/templates/cdk/`, inside a project made with `cdk init app --language typescript`.
+Start from the files in `templates/cdk/`, inside a project made with `cdk init app --language typescript`.
 
 - Set `env` with an explicit account and Region.
 - Prefer L2 constructs and `grant*` methods to handwritten policies.

@@ -1,8 +1,10 @@
-# AWS DevKit for Claude Code
+# AWS DevKit
 
-A Claude Code plugin for AWS. It audits IAM and S3, debugs Lambda, ECS and EKS with CloudWatch, and writes Terraform, AWS CDK, Lambda and container deployment files with private, least-privilege defaults.
+AWS help for your AI coding agent. It audits IAM and S3, debugs Lambda, ECS and EKS with CloudWatch, and writes Terraform, AWS CDK, Lambda and container deployment files with private, least-privilege defaults.
 
-It is read-only by default. Before Claude runs a command that changes AWS, you see the account, role and Region it would hit, and you decide:
+It is a full plugin for Claude Code, and its skills follow the open Agent Skills format that Codex, Cursor and other agents read.
+
+It is read-only by default. In Claude Code, before a command changes AWS, a hook shows you the account, role and Region it would hit, and you decide:
 
 ```text
 AWS DevKit: this command changes something. Confirm the account and Region first.
@@ -14,6 +16,8 @@ Profile: prod
 ```
 
 ## Install
+
+### Claude Code
 
 You need [Claude Code](https://code.claude.com/docs/en/setup), [Node.js](https://nodejs.org) 22 or later, and [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
 
@@ -40,21 +44,39 @@ claude --plugin-dir /path/to/aws-devkit
 
 You can write templates and check policy files without an AWS account.
 
+### Codex, Cursor, and other agents
+
+The skills use the open [Agent Skills](https://agentskills.io) format. Install them with the [`skills`](https://github.com/vercel-labs/skills) command, which needs Node.js 22.20 or later:
+
+```bash
+npx skills add mohitkale/aws-devkit
+```
+
+It asks which skills and which agent you want. To add one skill to Codex, for example:
+
+```bash
+npx skills add mohitkale/aws-devkit --skill aws-debug --agent codex
+```
+
+Then ask in your own words, such as "why does my ECS service keep restarting?" In Codex you can also type `$` and the skill name.
+
+The skills follow the format, and tests check that each one works when its folder is copied alone. They have not been tested inside Codex or Cursor. Commands, subagents and hooks come only with the Claude Code plugin, so read [How it keeps you safe](#how-it-keeps-you-safe) first.
+
 ## What you can ask
 
 | You want to | Run |
 | --- | --- |
-| Find risky IAM roles, users and policies | `/aws-devkit:iam-audit` |
+| Find risky IAM roles, users and policies | `/aws-devkit:aws-iam-audit` |
 | Know whether an S3 bucket is public | `/aws-devkit:s3-public-check my-bucket` |
 | Find out why something fails | `/aws-devkit:aws-debug lambda create-order eu-west-1` |
 | Create a Lambda function | `/aws-devkit:lambda-scaffold python sqs process-orders` |
-| Deploy a container to ECS or EKS | `/aws-devkit:container-deploy ecs my-api` |
-| Write Terraform or CDK | `/aws-devkit:iac-template terraform private S3 bucket and role` |
+| Deploy a container to ECS or EKS | `/aws-devkit:aws-container-deploy ecs my-api` |
+| Write Terraform or CDK | `/aws-devkit:aws-iac-template terraform private S3 bucket and role` |
 | Check the tools and sign-in | `/aws-devkit:doctor` |
 | See the account, role and Region | `/aws-devkit:whoami` |
 | Run every read-only check | `/aws-devkit:full-audit` |
 
-You can also ask in plain words, such as "why does my ECS service keep restarting?"
+You can also ask in plain words, such as "why does my ECS service keep restarting?" In other agents, use the skill name without `/aws-devkit:`. `doctor`, `whoami` and `full-audit` are Claude Code commands, not skills.
 
 ## Examples
 
@@ -65,7 +87,7 @@ The outputs for the two audits come from the test fixtures in this repository. T
 Check one policy file. This works offline:
 
 ```text
-/aws-devkit:iam-audit ci-deployer.json
+/aws-devkit:aws-iam-audit ci-deployer.json
 ```
 
 ```text
@@ -137,7 +159,7 @@ There is also a Node.js HTTP API template that requires IAM authorization by def
 ### ECS or EKS deployment
 
 ```text
-/aws-devkit:container-deploy eks my-api behind an internal load balancer, reads one S3 bucket
+/aws-devkit:aws-container-deploy eks my-api behind an internal load balancer, reads one S3 bucket
 ```
 
 This writes a Deployment, Service, Ingress, PodDisruptionBudget, HorizontalPodAutoscaler and a ServiceAccount, plus the IAM role that EKS Pod Identity needs. For ECS, it writes a Fargate task definition and a service that rolls back a failed deployment. Claude shows the deployment commands and waits for your approval.
@@ -145,7 +167,7 @@ This writes a Deployment, Service, Ingress, PodDisruptionBudget, HorizontalPodAu
 ### Terraform or CDK template
 
 ```text
-/aws-devkit:iac-template terraform private S3 bucket and a role for one ECS task
+/aws-devkit:aws-iac-template terraform private S3 bucket and a role for one ECS task
 ```
 
 The generated provider block refuses to run in the wrong account:
@@ -168,7 +190,21 @@ The bucket has Block Public Access, versioning and a TLS-only policy. The role c
 
 ## How it keeps you safe
 
-A hook looks at each command before it runs:
+What is automatic depends on your agent:
+
+| Protection | Claude Code plugin | Other agents |
+| --- | --- | --- |
+| Asks before a command changes AWS, showing the account, role and Region | Automatic, from a hook | The skill tells the agent to do it. Nothing enforces it. |
+| Blocks commands that would print a credential | Automatic, from a hook | The skill tells the agent not to. Nothing enforces it. |
+| The bundled audit scripts refuse any AWS call that is not a read | Automatic | Automatic |
+
+**Outside Claude Code, instructions guide the agent but cannot stop it.** Keep its own approval prompts on, and sign in with a read-only role unless you need more.
+
+**In Codex, do not count on the hook**, even if you install the whole plugin. The [Codex documentation](https://learn.chatgpt.com/docs/hooks) says that it does not support the "ask" answer this hook gives, and that Codex then carries on with the command.
+
+### In Claude Code
+
+The hook looks at each command before it runs:
 
 | Command | What happens |
 | --- | --- |
@@ -183,7 +219,7 @@ It understands pipes, loops, `bash -c`, inline variables such as `AWS_PROFILE=pr
 
 The audits check fixed rules. They do not evaluate SCPs, permissions boundaries or every resource policy, and a clean result does not prove that an account is secure.
 
-See [PRIVACY.md](PRIVACY.md) for what runs locally and what becomes part of your Claude conversation.
+See [PRIVACY.md](PRIVACY.md) for what runs locally and what becomes part of your conversation.
 
 ## Permissions for the audits
 
@@ -196,6 +232,12 @@ The tests use stub versions of `aws` and `kubectl` and a temporary home folder, 
 ```bash
 node --test
 claude plugin validate .
+```
+
+Each skill folder has its own copy of the scripts it uses. Edit the files in `scripts/` and `lib/`, then update the copies:
+
+```bash
+node tools/sync-skills.js
 ```
 
 After changing a command, compare it with the live AWS CLI reference. This needs a network connection, but no AWS account:
