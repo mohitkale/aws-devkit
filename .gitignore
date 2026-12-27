@@ -1,0 +1,12 @@
+# macOS Finder
+.DS_Store
+
+# Release archives
+dist/
+
+# Local tools
+node_modules/
+__pycache__/
+.aws-sam/
+.terraform/
+cdk.out/
