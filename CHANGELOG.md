@@ -4,7 +4,7 @@ All notable changes to this plugin are documented here.
 
 The format is based on Keep a Changelog, and this plugin uses semantic versioning.
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-27
 
 ### Added
 
